@@ -1,0 +1,9 @@
+# Normalize text files in the repository; let Git detect them.
+* text=auto
+
+# Files run or read inside the Linux containers must keep LF line endings,
+# even when the repository is checked out on Windows.
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.conf text eol=lf
+*.yaml text eol=lf
