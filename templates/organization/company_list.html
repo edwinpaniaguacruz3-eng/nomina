@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block title %}Empresas · Voltrix{% endblock %}{% block content %}
+<section class="page-heading"><div><p class="eyebrow">ORGANIZACIÓN</p><h1>Empresas</h1></div>{% if is_admin or is_hr %}<a class="button primary" href="{% url 'company_create' %}">Nueva empresa</a>{% endif %}</section>
+<div class="card table-wrap"><table><thead><tr><th>Razón social</th><th>RNC</th><th>Registro TSS</th></tr></thead><tbody>{% for company in companies %}<tr><td>{{ company.legal_name }}</td><td>{{ company.rnc }}</td><td>{{ company.tss_employer_id|default:"—" }}</td></tr>{% empty %}<tr><td colspan="3" class="empty">Aún no hay empresas registradas.</td></tr>{% endfor %}</tbody></table></div>
+<div class="subnav"><a href="{% url 'department_list' %}">Ver departamentos →</a><a href="{% url 'position_list' %}">Ver puestos →</a></div>{% endblock %}

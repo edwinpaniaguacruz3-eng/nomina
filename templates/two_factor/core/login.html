@@ -1,0 +1,24 @@
+{% extends "two_factor/_base.html" %}
+{% load i18n two_factor_tags %}
+{% block title %}Iniciar sesión · Voltrix{% endblock %}
+{% block extra_media %}{{ form.media }}{% endblock %}
+{% block content_wrapper %}
+<section class="login-stage-wrap login-twofactor">
+  <div class="login-stage">
+    <div class="login-pitch"><p class="eyebrow eyebrow-light"><span class="live-dot"></span> VOLTRIX · GESTIÓN EMPRESARIAL</p><h1>Todo conectado.<br><span>Todo en marcha.</span></h1><p>Accede al espacio de trabajo de tu empresa y encuentra tus herramientas en un solo lugar.</p><div class="login-intro">Organización <b>·</b> Equipo <b>·</b> Nómina</div></div>
+    <div class="login-panel">
+      <p class="eyebrow">ACCESO SEGURO</p>
+      <h1>{% if wizard.steps.current == 'auth' %}Bienvenido{% elif wizard.steps.current == 'token' %}Verificación segura{% else %}Código de respaldo{% endif %}</h1>
+      {% if wizard.steps.current == 'auth' %}<p class="muted">Ingresa con tu usuario o correo y contraseña.</p>{% elif wizard.steps.current == 'token' %}<p class="muted">{{ device|as_verbose_action }}</p>{% else %}<p class="muted">Ingresa uno de tus códigos de respaldo.</p>{% endif %}
+      <form action="" method="post">
+        {% csrf_token %}
+        {% include "two_factor/_wizard_forms.html" %}
+        <input type="submit" value="" hidden />
+        {% if other_devices %}<p class="muted">También puedes usar otro método de verificación:</p><div class="other-devices">{% for other in other_devices %}<button name="challenge_device" value="{{ other.persistent_id }}" class="button secondary" type="submit">{{ other|as_action }}</button>{% endfor %}</div>{% endif %}
+        <div class="login-actions">{% include "two_factor/_wizard_actions.html" %}</div>
+      </form>
+      {% if backup_tokens %}<form action="" method="post" class="backup-login-form">{% csrf_token %}<p class="muted">¿No tienes tu aplicación? Usa un código de respaldo.</p><button name="wizard_goto_step" type="submit" value="backup" class="button secondary">Usar código de respaldo</button></form>{% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

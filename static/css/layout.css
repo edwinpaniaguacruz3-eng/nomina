@@ -1,0 +1,12 @@
+.button{font:600 14px/1.2 "Segoe UI",Arial,sans-serif}
+.two-column{display:grid;grid-template-columns:minmax(270px,.85fr) minmax(400px,1.15fr);gap:20px;align-items:start}
+.two-column h2{font-size:18px;margin:0 0 12px}
+.record-list{overflow:hidden}
+.record{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.record:last-child{border-bottom:0}
+.record small{color:var(--muted)}
+.record a{color:var(--accent)}
+.record form{margin-top:5px}
+.button.small{font-size:12px;padding:6px 10px}
+.messages .message.warning{background:#fff9e9;color:#624b1e}
+@media(max-width:760px){.two-column{grid-template-columns:1fr}}

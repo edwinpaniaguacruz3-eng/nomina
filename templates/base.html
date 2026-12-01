@@ -1,0 +1,39 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#083bc5">
+  <title>{% block title %}Voltrix · Gestión empresarial{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+  <link rel="stylesheet" href="{% static 'css/voltrix.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{% url 'dashboard' %}" aria-label="Voltrix, inicio">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M13.1 2.8 5.7 13h5l-.5 8.2L18.5 10h-5.2l-.2-7.2Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg></span>
+      <span class="brand-word">voltrix</span>
+    </a>
+    {% if user.is_authenticated %}<nav class="main-nav" hx-boost="true" aria-label="Navegación principal">
+      <a href="{% url 'dashboard' %}">Inicio</a>
+      {% if is_admin or is_hr or is_accountant %}<a href="{% url 'company_list' %}">Empresa</a>{% endif %}
+      {% if is_admin or is_hr or is_accountant or is_supervisor %}<a href="{% url 'employee_list' %}">Equipo</a>{% endif %}
+      {% if is_admin or is_hr or is_accountant %}<a href="{% url 'payroll_period_list' %}">Nómina</a>{% endif %}
+      {% if is_admin or is_hr %}<a href="{% url 'novelty_home' %}">Actividad</a><a href="{% url 'parameter_home' %}">Configuración</a>{% endif %}
+      {% if is_employee %}<a href="{% url 'my_payslips' %}">Mis pagos</a>{% endif %}
+      {% if is_admin or is_developer %}<a href="/admin/">{% if is_developer and not is_admin %}Administración técnica{% else %}Administración{% endif %}</a>{% endif %}
+      {% if is_admin or is_developer %}<a href="{% url 'technical_dashboard' %}">Estado técnico</a>{% endif %}
+      {% if is_admin or is_hr or is_accountant or is_supervisor or is_employee or is_developer %}<a class="security-link" href="{% url 'two_factor:profile' %}">Acceso seguro</a>{% endif %}
+    </nav><div class="userbox"><span class="user-avatar">{{ user.first_name|default:user.username|slice:":1"|upper }}</span><span class="user-name">{{ user.get_full_name|default:user.username }}</span><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link-button" type="submit">Salir</button></form></div>{% endif %}
+  </header>
+  <main class="container app-container">
+    {% if messages %}<section class="messages">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}</section>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer><span class="footer-brand">⚡ VOLTRIX</span> · Plataforma de gestión empresarial</footer>
+  <script src="{% static 'vendor/bootstrap.bundle.min.js' %}" defer></script>
+  <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
+</body>
+</html>

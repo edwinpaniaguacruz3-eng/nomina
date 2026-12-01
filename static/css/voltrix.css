@@ -1,0 +1,16 @@
+/* Voltrix identity and two-factor login refinements */
+.login-intro{margin-top:26px;color:#c6dcff;font-size:12px;font-weight:650}
+.login-intro b{margin:0 7px;color:#5ccfff}
+.login-panel table{width:100%;margin:0 0 12px;border:0}
+.login-panel table tr{display:block;margin-bottom:14px}
+.login-panel table th,.login-panel table td{display:block;padding:0;border:0;background:transparent;text-align:left}
+.login-panel table label{margin-bottom:6px;font-size:13px;font-weight:650}
+.login-panel input:not([type=submit]):not([type=hidden]){width:100%;min-height:43px;padding:10px 12px;border:1px solid #ccd4e0;border-radius:8px;background:#fff;font:inherit}
+.login-panel input:focus{border-color:var(--electric);outline:3px solid rgba(61,123,255,.15)}
+.login-panel ul.errorlist{margin:4px 0;padding-left:17px;color:var(--red);font-size:12px}
+.login-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.login-actions .btn-primary{border-color:var(--blue);background:var(--blue)}
+.login-actions .btn-primary:hover{border-color:var(--blue-dark);background:var(--blue-dark)}
+.login-actions .btn-secondary{border-color:#cfd9eb;color:var(--blue-dark);background:#fff}
+.other-devices{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.backup-login-form{margin-top:20px;padding-top:15px;border-top:1px solid var(--line)}

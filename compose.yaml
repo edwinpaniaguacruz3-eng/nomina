@@ -1,0 +1,50 @@
+name: nomina-rd
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-nomina_rd}
+      POSTGRES_USER: ${DB_USER:-nomina_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-cambiar-esta-clave-local}
+      TZ: America/Santo_Domingo
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-nomina_user} -d ${DB_NAME:-nomina_rd}"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://${DB_USER:-nomina_user}:${DB_PASSWORD:-cambiar-esta-clave-local}@db:5432/${DB_NAME:-nomina_rd}
+      DJANGO_SETTINGS_MODULE: config.settings
+    expose:
+      - "8000"
+    volumes:
+      - static_data:/app/staticfiles
+      - media_data:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+
+  nginx:
+    image: nginx:1.29-alpine
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:80"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - static_data:/usr/share/nginx/html/static:ro
+    depends_on:
+      - web
+
+volumes:
+  postgres_data:
+  static_data:
+  media_data:

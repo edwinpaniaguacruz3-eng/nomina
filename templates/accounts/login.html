@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Iniciar sesión · Voltrix{% endblock %}
+{% block content %}
+<section class="login-stage-wrap">
+  <div class="login-stage">
+    <div class="login-pitch"><p class="eyebrow eyebrow-light"><span class="live-dot"></span> VOLTRIX · GESTIÓN EMPRESARIAL</p><h1>Todo conectado.<br><span>Todo en marcha.</span></h1><p>Accede al espacio de trabajo de tu empresa y encuentra tus herramientas en un solo lugar.</p><div class="login-intro">Organización <b>·</b> Equipo <b>·</b> Nómina</div></div>
+    <div class="login-panel"><section class="login-card"><p class="eyebrow">ACCESO SEGURO</p><h1>Bienvenido</h1><p class="muted">Ingresa con tu usuario o correo y contraseña.</p>
+      <form method="post">{% csrf_token %}{{ form.non_field_errors }}
+        <label for="id_username">Usuario o correo</label>{{ form.username }}{{ form.username.errors }}
+        <label for="id_password">Contraseña</label>{{ form.password }}{{ form.password.errors }}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button class="button primary wide" type="submit">Entrar a Voltrix <span aria-hidden="true">→</span></button>
+      </form>
+    </section></div>
+  </div>
+</section>
+{% endblock %}
