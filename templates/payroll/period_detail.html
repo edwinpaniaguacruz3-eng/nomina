@@ -1,5 +1,67 @@
-{% extends "base.html" %}{% block title %}{{ period }} · Voltrix{% endblock %}{% block content %}<section class="page-heading"><div><a class="back" href="{% url 'payroll_period_list' %}">← Períodos</a><p class="eyebrow">{{ period.company }}</p><h1>{{ period.get_period_type_display }}</h1><p class="muted">{{ period.start_date }} – {{ period.end_date }} · Pago {{ period.payment_date }}</p></div><span class="status large">{{ period.get_status_display }}</span></section>
-{% if run %}<div class="metrics"><div class="card metric"><small>Total bruto</small><strong>RD$ {{ run.total_gross|floatformat:2 }}</strong></div><div class="card metric"><small>Descuentos</small><strong>RD$ {{ run.total_deductions|floatformat:2 }}</strong></div><div class="card metric"><small>Total neto</small><strong>RD$ {{ run.total_net|floatformat:2 }}</strong></div><div class="card metric"><small>Aportes patronales</small><strong>RD$ {{ run.total_employer_cost|floatformat:2 }}</strong></div></div>
-<div class="action-row">{% if can_calculate %}<form method="post" action="{% url 'payroll_calculate' period.pk %}">{% csrf_token %}<button class="button primary" type="submit">Calcular / recalcular</button></form>{% endif %}{% if can_approve %}<form method="post" action="{% url 'payroll_approve' period.pk %}">{% csrf_token %}<button class="button secondary" type="submit">Aprobar</button></form>{% endif %}{% if can_close %}<form method="post" action="{% url 'payroll_close' period.pk %}">{% csrf_token %}<button class="button danger" type="submit">Cerrar período</button></form>{% endif %}{% if can_export %}<a class="button secondary" href="{% url 'payroll_excel' period.pk %}">Descargar Excel</a>{% endif %}</div>
-<div class="card table-wrap"><table><thead><tr><th>Código</th><th>Empleado</th><th>Bruto</th><th>AFP</th><th>SFS</th><th>ISR</th><th>Otros</th><th>Neto</th></tr></thead><tbody>{% for detail in run.details.all %}<tr><td>{{ detail.employee.code }}</td><td>{{ detail.employee.full_name }}</td><td>{{ detail.gross_salary|floatformat:2 }}</td><td>{{ detail.afp_employee|floatformat:2 }}</td><td>{{ detail.sfs_employee|floatformat:2 }}</td><td>{{ detail.income_tax|floatformat:2 }}</td><td>{{ detail.other_deductions|floatformat:2 }}</td><td><strong>{{ detail.net_pay|floatformat:2 }}</strong></td></tr>{% empty %}<tr><td colspan="8" class="empty">No hay detalles calculados.</td></tr>{% endfor %}</tbody></table></div>
-{% else %}<div class="notice info">Este período aún no tiene una corrida. Revisa que haya contratos, parámetros vigentes y novedades aprobadas antes de calcular.</div>{% if can_calculate %}<form method="post" action="{% url 'payroll_calculate' period.pk %}">{% csrf_token %}<button class="button primary" type="submit">Calcular nómina</button></form>{% endif %}{% endif %}{% endblock %}
+{% extends "base.html" %}{% load money %}
+{% block title %}{{ period.get_period_type_display }} {{ period.start_date|date:"j M Y" }} · Voltrix{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <a class="back" href="{% url 'payroll_period_list' %}"><svg class="icon"><use href="#i-arrow-left"/></svg>Períodos</a>
+    <h1>{{ period.get_period_type_display }} · {{ period.start_date|date:"j M" }} – {{ period.end_date|date:"j M Y" }}</h1>
+    <p>{{ period.company }} · pago el {{ period.payment_date|date:"j \d\e F \d\e Y" }}</p>
+  </div>
+  <span class="status large is-{{ period.status|lower }}">{{ period.get_status_display }}</span>
+</section>
+
+{% with s=period.status %}
+<ol class="card workflow" aria-label="Estado del período">
+  <li class="{% if s == 'OPEN' %}is-current{% else %}is-done{% endif %}"{% if s == 'OPEN' %} aria-current="step"{% endif %}><strong>Abierto</strong><span>Novedades y contratos listos</span></li>
+  <li class="{% if s == 'CALCULATED' %}is-current{% elif s == 'APPROVED' or s == 'CLOSED' %}is-done{% endif %}"{% if s == 'CALCULATED' %} aria-current="step"{% endif %}><strong>Calculado</strong><span>{% if run.calculated_at %}{{ run.calculated_at|date:"j M, H:i" }}{% else %}RRHH calcula{% endif %}</span></li>
+  <li class="{% if s == 'APPROVED' %}is-current{% elif s == 'CLOSED' %}is-done{% endif %}"{% if s == 'APPROVED' %} aria-current="step"{% endif %}><strong>Aprobado</strong><span>{% if run.approved_at %}{{ run.approved_at|date:"j M, H:i" }}{% if run.approved_by %} · {{ run.approved_by.get_full_name|default:run.approved_by.username }}{% endif %}{% else %}Contabilidad revisa{% endif %}</span></li>
+  <li class="{% if s == 'CLOSED' %}is-done{% endif %}"><strong>Cerrado</strong><span>{% if run.closed_at %}{{ run.closed_at|date:"j M, H:i" }} · montos fijos{% else %}Los montos quedan fijos{% endif %}</span></li>
+</ol>
+{% endwith %}
+
+{% if run %}
+<section class="totals" aria-label="Totales">
+  <div class="card"><small>Total bruto</small><strong>RD$ {{ run.total_gross|rd }}</strong></div>
+  <div class="card"><small>Descuentos</small><strong>RD$ {{ run.total_deductions|rd }}</strong></div>
+  <div class="card is-net"><small>Total neto a pagar</small><strong>RD$ {{ run.total_net|rd }}</strong></div>
+  <div class="card"><small>Aportes patronales</small><strong>RD$ {{ run.total_employer_cost|rd }}</strong></div>
+</section>
+{% endif %}
+
+<div class="action-bar">
+  {% if can_calculate %}<form method="post" action="{% url 'payroll_calculate' period.pk %}">{% csrf_token %}<button class="button primary" type="submit"><svg class="icon"><use href="#i-calculator"/></svg>{% if run %}Recalcular{% else %}Calcular nómina{% endif %}</button></form>{% endif %}
+  {% if can_approve %}<form method="post" action="{% url 'payroll_approve' period.pk %}">{% csrf_token %}<button class="button primary" type="submit"><svg class="icon"><use href="#i-check"/></svg>Aprobar</button></form>{% endif %}
+  {% if can_close %}<form method="post" action="{% url 'payroll_close' period.pk %}" data-confirm="Al cerrar el período los montos quedan fijos y se descuentan las cuotas de préstamos. ¿Cerrar ahora?">{% csrf_token %}<button class="button danger" type="submit"><svg class="icon"><use href="#i-lock"/></svg>Cerrar período</button></form>{% endif %}
+  <span class="spacer"></span>
+  {% if can_export %}<a class="button secondary" href="{% url 'payroll_excel' period.pk %}"><svg class="icon"><use href="#i-download"/></svg>Descargar Excel</a>{% endif %}
+</div>
+
+{% if run %}
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Empleado</th><th class="num">Bruto</th><th class="num">AFP</th><th class="num">SFS</th><th class="num">ISR</th><th class="num">Otros</th><th class="num">Neto</th>{% if period.status == 'CLOSED' %}<th><span class="visually-hidden">Volante</span></th>{% endif %}</tr></thead>
+    <tbody>
+    {% for detail in run.details.all %}
+      <tr>
+        <td><span class="cell-strong">{{ detail.employee.full_name }}</span><span class="cell-sub">{{ detail.employee.code }}</span></td>
+        <td class="num">{{ detail.gross_salary|rd }}</td>
+        <td class="num">{{ detail.afp_employee|rd }}</td>
+        <td class="num">{{ detail.sfs_employee|rd }}</td>
+        <td class="num">{{ detail.income_tax|rd }}</td>
+        <td class="num">{{ detail.other_deductions|rd }}</td>
+        <td class="num cell-strong">{{ detail.net_pay|rd }}</td>
+        {% if period.status == 'CLOSED' %}<td class="num"><a href="{% url 'payslip_pdf' detail.pk %}">Volante</a></td>{% endif %}
+      </tr>
+    {% empty %}
+      <tr><td colspan="8"><div class="empty-state"><strong>No hay detalles calculados</strong></div></td></tr>
+    {% endfor %}
+    </tbody>
+    {% if run.details.all %}
+    <tfoot><tr><td>Total · {{ run.details.all|length }} {% if run.details.all|length == 1 %}empleado{% else %}empleados{% endif %}</td><td class="num">{{ run.total_gross|rd }}</td><td colspan="4"></td><td class="num">{{ run.total_net|rd }}</td>{% if period.status == 'CLOSED' %}<td></td>{% endif %}</tr></tfoot>
+    {% endif %}
+  </table>
+</div>
+{% else %}
+<div class="notice info"><svg class="icon"><use href="#i-info"/></svg><div><strong>Este período aún no tiene cálculo.</strong><br>Antes de calcular, revisa que cada empleado tenga un contrato vigente con la frecuencia del período, que los parámetros estén vigentes y que las novedades estén aprobadas.</div></div>
+{% endif %}
+{% endblock %}

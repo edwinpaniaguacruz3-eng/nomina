@@ -33,7 +33,33 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         context["is_supervisor"] = "SUPERVISOR" in active_roles
         context["is_employee"] = "EMPLOYEE" in active_roles
         context["is_developer"] = "DEVELOPER" in active_roles
+        context.update(self._workspace_summary(context, user))
         return context
+
+    def _workspace_summary(self, roles, user):
+        """Figures for the home screen, limited to what each role may see."""
+        from apps.employees.models import Employee
+        from apps.novelties.models import Absence, BonusCommission, ManualAdjustment, Overtime
+        from apps.payroll.models import PayrollDetail, PayrollPeriod
+
+        data = {}
+        payroll_roles = roles["is_admin"] or roles["is_hr"] or roles["is_accountant"]
+        if payroll_roles:
+            data["active_employees"] = Employee.objects.filter(status=Employee.Status.ACTIVE).count()
+            periods = PayrollPeriod.objects.select_related("company", "run")
+            data["recent_periods"] = list(periods[:5])
+            data["open_periods"] = periods.exclude(status=PayrollPeriod.Status.CLOSED).count()
+            data["last_closed"] = periods.filter(status=PayrollPeriod.Status.CLOSED).first()
+        if roles["is_admin"] or roles["is_hr"]:
+            data["pending_novelties"] = sum(
+                model.objects.filter(approved=False).count()
+                for model in (Overtime, Absence, BonusCommission, ManualAdjustment)
+            )
+        if roles["is_employee"] and user.employee_id:
+            data["last_payslip"] = PayrollDetail.objects.filter(
+                employee_id=user.employee_id, run__period__status=PayrollPeriod.Status.CLOSED,
+            ).select_related("run__period").order_by("-run__period__end_date").first()
+        return data
 
 
 class TechnicalDashboardView(RoleRequiredMixin, TemplateView):

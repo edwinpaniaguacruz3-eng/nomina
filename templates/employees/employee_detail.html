@@ -1,1 +1,64 @@
-{% extends "base.html" %}{% block title %}{{ object.full_name }} · Voltrix{% endblock %}{% block content %}<section class="page-heading"><div><a class="back" href="{% url 'employee_list' %}">← Personal</a><h1>{{ object.full_name }}</h1><p class="muted">{{ object.code }} · {{ object.company }} · {{ object.department }}</p></div>{% if can_edit %}<a class="button secondary" href="{% url 'employee_update' object.pk %}">Editar</a>{% endif %}</section><div class="card detail-grid"><div><small>Estado</small><strong>{{ object.get_status_display }}</strong></div><div><small>Correo</small><strong>{{ object.email|default:"—" }}</strong></div><div><small>Teléfono</small><strong>{{ object.phone|default:"—" }}</strong></div><div><small>Fecha de ingreso</small><strong>{{ object.hire_date }}</strong></div>{% if show_salary %}{% for contract in object.contracts.all %}<div><small>Salario del contrato</small><strong>RD$ {{ contract.salary|floatformat:2 }} ({{ contract.get_frequency_display }})</strong></div>{% endfor %}{% endif %}</div>{% if can_edit %}<div class="notice">La cédula completa y los documentos personales solo deben consultarse por personal autorizado.</div>{% endif %}{% if documents %}<section class="card mt-4 p-3"><h2>Documentos del empleado</h2><ul>{% for document in documents %}<li>{{ document.document_type }} · <a href="{% url 'employee_document_download' document.pk %}">Descargar</a></li>{% endfor %}</ul></section>{% endif %}{% endblock %}
+{% extends "base.html" %}{% load money %}
+{% block title %}{{ object.full_name }} · Voltrix{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <a class="back" href="{% url 'employee_list' %}"><svg class="icon"><use href="#i-arrow-left"/></svg>Empleados</a>
+    <div class="profile-head">
+      <span class="profile-avatar" aria-hidden="true">{{ object.first_name|slice:":1"|upper }}{{ object.last_name|slice:":1"|upper }}</span>
+      <div>
+        <h1>{{ object.full_name }}</h1>
+        <p class="muted">{{ object.code }} · {{ object.department.name }} · {{ object.company }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="page-actions">
+    <span class="status large is-{{ object.status|lower }}">{{ object.get_status_display }}</span>
+    {% if can_edit %}<a class="button secondary" href="{% url 'employee_update' object.pk %}"><svg class="icon"><use href="#i-edit"/></svg>Editar</a>{% endif %}
+  </div>
+</section>
+
+<section class="card detail-grid" aria-label="Datos del empleado">
+  <div><small>Correo</small><strong>{{ object.email|default:"—" }}</strong></div>
+  <div><small>Teléfono</small><strong>{{ object.phone|default:"—" }}</strong></div>
+  <div><small>Fecha de ingreso</small><strong>{{ object.hire_date|date:"j \d\e F \d\e Y" }}</strong></div>
+  <div><small>Fecha de salida</small><strong>{{ object.termination_date|date:"j \d\e F \d\e Y"|default:"—" }}</strong></div>
+</section>
+
+{% if show_salary %}
+<div class="section-title"><h2>Contratos</h2>{% if can_edit %}<a href="{% url 'contract_create' %}">Registrar contrato</a>{% endif %}</div>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Puesto</th><th>Tipo</th><th>Frecuencia</th><th>Vigencia</th><th>Estado</th><th class="num">Salario RD$</th></tr></thead>
+    <tbody>
+    {% for contract in object.contracts.all %}
+      <tr>
+        <td class="cell-strong">{{ contract.position }}</td>
+        <td>{{ contract.get_kind_display }}</td>
+        <td>{{ contract.get_frequency_display }}</td>
+        <td>{{ contract.start_date|date:"j M Y" }} – {% if contract.end_date %}{{ contract.end_date|date:"j M Y" }}{% else %}sin fin{% endif %}</td>
+        <td>{% if contract.is_current %}<span class="status is-active">Vigente</span>{% else %}<span class="status is-retired">Anterior</span>{% endif %}</td>
+        <td class="num cell-strong">{{ contract.salary|rd }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6"><div class="empty-state"><svg class="icon"><use href="#i-file"/></svg><strong>Sin contrato registrado</strong><span>Sin un contrato vigente, esta persona no entra en el cálculo de la nómina.</span></div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% if documents %}
+<div class="section-title"><h2>Documentos</h2></div>
+<div class="card record-list">
+  {% for document in documents %}
+  <div class="record">
+    <div class="record-main"><strong>{{ document.document_type }}</strong><small>{% if document.expires_on %}Vence el {{ document.expires_on|date:"j M Y" }}{% else %}Sin vencimiento{% endif %}</small></div>
+    <div class="record-side"><a class="button secondary small" href="{% url 'employee_document_download' document.pk %}"><svg class="icon"><use href="#i-download"/></svg>Descargar</a></div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if can_edit %}<div class="notice info"><svg class="icon"><use href="#i-lock"/></svg><div>La cédula completa y los documentos personales solo deben consultarse por personal autorizado.</div></div>{% endif %}
+{% endblock %}

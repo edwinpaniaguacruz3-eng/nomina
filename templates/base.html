@@ -1,39 +1,79 @@
-{% load static %}
-<!doctype html>
+{% load static %}<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#083bc5">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B1220">
   <title>{% block title %}Voltrix · Gestión empresarial{% endblock %}</title>
-  <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
-  <link rel="stylesheet" href="{% static 'css/app.css' %}">
-  <link rel="stylesheet" href="{% static 'css/layout.css' %}">
-  <link rel="stylesheet" href="{% static 'css/voltrix.css' %}">
+  <link rel="icon" type="image/png" href="{% static 'img/voltrix-logo-96.png' %}">
+  <link rel="stylesheet" href="{% static 'css/voltrix.css' %}?v=20261202">
+  <script>
+    // Forms with data-confirm ask before an irreversible step (e.g. closing a payroll).
+    document.addEventListener("submit", function (event) {
+      var message = event.target.getAttribute && event.target.getAttribute("data-confirm");
+      if (message && !window.confirm(message)) event.preventDefault();
+    });
+    // Close the user menu when clicking outside it.
+    document.addEventListener("click", function (event) {
+      document.querySelectorAll("details.user-menu[open]").forEach(function (menu) {
+        if (!menu.contains(event.target)) menu.removeAttribute("open");
+      });
+    });
+  </script>
+  {% block extra_head %}{% endblock %}
 </head>
-<body>
-  <header class="topbar">
+<body class="{% block body_class %}app{% endblock %}">
+{% include "partials/icons.html" %}
+{% block body %}
+{% if user.is_authenticated %}
+<header class="topbar">
+  <div class="topbar-inner">
     <a class="brand" href="{% url 'dashboard' %}" aria-label="Voltrix, inicio">
-      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M13.1 2.8 5.7 13h5l-.5 8.2L18.5 10h-5.2l-.2-7.2Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg></span>
-      <span class="brand-word">voltrix</span>
+      {% include "partials/brand_mark.html" %}
+      <span class="brand-text"><span class="brand-name">Voltrix</span><span class="brand-tagline">Gestión empresarial</span></span>
     </a>
-    {% if user.is_authenticated %}<nav class="main-nav" hx-boost="true" aria-label="Navegación principal">
-      <a href="{% url 'dashboard' %}">Inicio</a>
-      {% if is_admin or is_hr or is_accountant %}<a href="{% url 'company_list' %}">Empresa</a>{% endif %}
-      {% if is_admin or is_hr or is_accountant or is_supervisor %}<a href="{% url 'employee_list' %}">Equipo</a>{% endif %}
-      {% if is_admin or is_hr or is_accountant %}<a href="{% url 'payroll_period_list' %}">Nómina</a>{% endif %}
-      {% if is_admin or is_hr %}<a href="{% url 'novelty_home' %}">Actividad</a><a href="{% url 'parameter_home' %}">Configuración</a>{% endif %}
-      {% if is_employee %}<a href="{% url 'my_payslips' %}">Mis pagos</a>{% endif %}
-      {% if is_admin or is_developer %}<a href="/admin/">{% if is_developer and not is_admin %}Administración técnica{% else %}Administración{% endif %}</a>{% endif %}
-      {% if is_admin or is_developer %}<a href="{% url 'technical_dashboard' %}">Estado técnico</a>{% endif %}
-      {% if is_admin or is_hr or is_accountant or is_supervisor or is_employee or is_developer %}<a class="security-link" href="{% url 'two_factor:profile' %}">Acceso seguro</a>{% endif %}
-    </nav><div class="userbox"><span class="user-avatar">{{ user.first_name|default:user.username|slice:":1"|upper }}</span><span class="user-name">{{ user.get_full_name|default:user.username }}</span><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link-button" type="submit">Salir</button></form></div>{% endif %}
-  </header>
-  <main class="container app-container">
-    {% if messages %}<section class="messages">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}</section>{% endif %}
-    {% block content %}{% endblock %}
-  </main>
-  <footer><span class="footer-brand">⚡ VOLTRIX</span> · Plataforma de gestión empresarial</footer>
-  <script src="{% static 'vendor/bootstrap.bundle.min.js' %}" defer></script>
-  <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
+
+    {% with path=request.path %}
+    <nav class="main-nav" aria-label="Navegación principal">
+      <a href="{% url 'dashboard' %}"{% if path == "/" %} aria-current="page"{% endif %}><svg class="icon"><use href="#i-home"/></svg>Inicio</a>
+      {% if is_admin or is_hr or is_accountant or is_supervisor %}<a href="{% url 'employee_list' %}"{% if "/personal/" in path %} aria-current="page"{% endif %}><svg class="icon"><use href="#i-users"/></svg>Empleados</a>{% endif %}
+      {% if is_admin or is_hr or is_accountant %}<a href="{% url 'payroll_period_list' %}"{% if "/nomina/periodos" in path %} aria-current="page"{% endif %}><svg class="icon"><use href="#i-wallet"/></svg>Nómina</a>{% endif %}
+      {% if is_admin or is_hr %}<a href="{% url 'novelty_home' %}"{% if "/novedades/" in path %} aria-current="page"{% endif %}><svg class="icon"><use href="#i-activity"/></svg>Novedades</a>{% endif %}
+      {% if is_admin or is_hr or is_accountant %}<a href="{% url 'company_list' %}"{% if "/organizacion/" in path %} aria-current="page"{% endif %}><svg class="icon"><use href="#i-building"/></svg>Empresa</a>
+      <a href="{% url 'parameter_home' %}"{% if "/parametros/" in path %} aria-current="page"{% endif %}><svg class="icon"><use href="#i-sliders"/></svg>Parámetros</a>{% endif %}
+      {% if is_employee %}<a href="{% url 'my_payslips' %}"{% if "/mis-volantes/" in path %} aria-current="page"{% endif %}><svg class="icon"><use href="#i-receipt"/></svg>Mis volantes</a>{% endif %}
+    </nav>
+
+    <details class="user-menu">
+      <summary aria-label="Menú de la cuenta">
+        <span class="user-avatar" aria-hidden="true">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+        <span class="user-meta">
+          <span class="user-name">{{ user.get_full_name|default:user.username }}</span>
+          <span class="user-role">{{ roles|join:" · "|default:"Sin rol asignado" }}</span>
+        </span>
+        <svg class="icon user-caret" aria-hidden="true"><use href="#i-chevron"/></svg>
+      </summary>
+      <div class="user-dropdown">
+        <a href="{% url 'two_factor:profile' %}"{% if "/account/" in path %} aria-current="page"{% endif %}><svg class="icon"><use href="#i-lock"/></svg>Acceso seguro</a>
+        {% if is_admin or is_developer %}
+        <a href="/admin/"><svg class="icon"><use href="#i-shield"/></svg>{% if is_developer and not is_admin %}Administración técnica{% else %}Administración{% endif %}</a>
+        <a href="{% url 'technical_dashboard' %}"{% if "/tecnico/" in path %} aria-current="page"{% endif %}><svg class="icon"><use href="#i-server"/></svg>Estado técnico</a>
+        {% endif %}
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+          <button type="submit" class="is-danger"><svg class="icon"><use href="#i-logout"/></svg>Cerrar sesión</button>
+        </form>
+      </div>
+    </details>
+    {% endwith %}
+  </div>
+</header>
+{% endif %}
+
+<main class="content">
+  {% if messages %}<section class="messages" aria-live="polite">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}</section>{% endif %}
+  {% block main %}{% block content %}{% endblock %}{% endblock %}
+</main>
+<footer class="app-footer"><span>Voltrix · Plataforma de gestión empresarial</span></footer>
+{% endblock %}
 </body>
 </html>

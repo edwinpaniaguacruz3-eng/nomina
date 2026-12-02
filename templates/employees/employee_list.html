@@ -1,1 +1,36 @@
-{% extends "base.html" %}{% block title %}Personal · Voltrix{% endblock %}{% block content %}<section class="page-heading"><div><p class="eyebrow">PERSONAL</p><h1>Empleados</h1><p class="muted">La información visible depende de tu rol.</p></div>{% if can_edit %}<a class="button primary" href="{% url 'employee_create' %}">Nuevo empleado</a>{% endif %}</section><div class="card table-wrap"><table><thead><tr><th>Código</th><th>Nombre</th><th>Departamento</th><th>Estado</th>{% if show_national_id %}<th>Cédula</th>{% endif %}</tr></thead><tbody>{% for employee in employees %}<tr><td><a href="{% url 'employee_detail' employee.pk %}">{{ employee.code }}</a></td><td>{{ employee.full_name }}</td><td>{{ employee.department.name }}</td><td><span class="status">{{ employee.get_status_display }}</span></td>{% if show_national_id %}<td>{{ employee.national_id }}</td>{% endif %}</tr>{% empty %}<tr><td colspan="5" class="empty">No hay empleados para mostrar.</td></tr>{% endfor %}</tbody></table></div>{% if can_edit %}<div class="subnav"><a href="{% url 'contract_create' %}">Registrar contrato →</a></div>{% endif %}{% endblock %}
+{% extends "base.html" %}
+{% block title %}Empleados · Voltrix{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <h1>Empleados</h1>
+    <p>{{ employees|length }} {% if employees|length == 1 %}persona{% else %}personas{% endif %} · la información visible depende de tu rol.</p>
+  </div>
+  {% if can_edit %}
+  <div class="page-actions">
+    <a class="button secondary" href="{% url 'contract_create' %}"><svg class="icon"><use href="#i-file"/></svg>Registrar contrato</a>
+    <a class="button primary" href="{% url 'employee_create' %}"><svg class="icon"><use href="#i-plus"/></svg>Nuevo empleado</a>
+  </div>
+  {% endif %}
+</section>
+
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Empleado</th><th>Código</th><th>Departamento</th>{% if show_national_id %}<th>Cédula</th>{% endif %}<th>Ingreso</th><th>Estado</th></tr></thead>
+    <tbody>
+    {% for employee in employees %}
+      <tr>
+        <td><a href="{% url 'employee_detail' employee.pk %}">{{ employee.full_name }}</a>{% if employee.email %}<span class="cell-sub">{{ employee.email }}</span>{% endif %}</td>
+        <td class="tabular">{{ employee.code }}</td>
+        <td>{{ employee.department.name }}</td>
+        {% if show_national_id %}<td class="tabular">{{ employee.national_id }}</td>{% endif %}
+        <td>{{ employee.hire_date|date:"j M Y" }}</td>
+        <td><span class="status is-{{ employee.status|lower }}">{{ employee.get_status_display }}</span></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6"><div class="empty-state"><svg class="icon"><use href="#i-users"/></svg><strong>No hay empleados para mostrar</strong>{% if can_edit %}<span>Registra a la primera persona; luego agrégale un contrato para incluirla en la nómina.</span><a class="button primary small" href="{% url 'employee_create' %}">Nuevo empleado</a>{% else %}<span>Tu rol solo muestra las personas a tu cargo.</span>{% endif %}</div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

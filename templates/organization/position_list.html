@@ -1,1 +1,24 @@
-{% extends "base.html" %}{% block title %}Puestos · Voltrix{% endblock %}{% block content %}<section class="page-heading"><div><p class="eyebrow">ORGANIZACIÓN</p><h1>Puestos</h1></div>{% if is_admin or is_hr %}<a class="button primary" href="{% url 'position_create' %}">Nuevo puesto</a>{% endif %}</section><div class="card table-wrap"><table><thead><tr><th>Puesto</th><th>Salario mínimo</th><th>Salario máximo</th></tr></thead><tbody>{% for item in positions %}<tr><td>{{ item.name }}</td><td>{{ item.minimum_salary|default:"—" }}</td><td>{{ item.maximum_salary|default:"—" }}</td></tr>{% empty %}<tr><td colspan="3" class="empty">No hay puestos.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}
+{% extends "base.html" %}{% load money %}
+{% block title %}Puestos · Voltrix{% endblock %}
+{% block content %}
+{% include "organization/_tabs.html" with current="positions" %}
+<section class="page-heading">
+  <div>
+    <h1>Puestos</h1>
+    <p>Rangos salariales de referencia para cada puesto.</p>
+  </div>
+  {% if is_admin or is_hr %}<div class="page-actions"><a class="button primary" href="{% url 'position_create' %}"><svg class="icon"><use href="#i-plus"/></svg>Nuevo puesto</a></div>{% endif %}
+</section>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Puesto</th><th class="num">Salario mínimo RD$</th><th class="num">Salario máximo RD$</th></tr></thead>
+    <tbody>
+    {% for item in positions %}
+      <tr><td class="cell-strong">{{ item.name }}</td><td class="num">{% if item.minimum_salary is not None %}{{ item.minimum_salary|rd }}{% else %}—{% endif %}</td><td class="num">{% if item.maximum_salary is not None %}{{ item.maximum_salary|rd }}{% else %}—{% endif %}</td></tr>
+    {% empty %}
+      <tr><td colspan="3"><div class="empty-state"><svg class="icon"><use href="#i-file"/></svg><strong>No hay puestos</strong>{% if is_admin or is_hr %}<span>Los contratos se asignan a un puesto.</span><a class="button primary small" href="{% url 'position_create' %}">Nuevo puesto</a>{% endif %}</div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

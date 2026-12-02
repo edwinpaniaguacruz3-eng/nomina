@@ -1,1 +1,39 @@
-{% extends "base.html" %}{% block title %}{{ title }} · Voltrix{% endblock %}{% block content %}<section class="page-heading"><div><a class="back" href="{% url 'novelty_home' %}">← Novedades</a><p class="eyebrow">REGISTRO Y REVISIÓN</p><h1>{{ title }}</h1></div></section><div class="two-column"><section class="card form-card"><h2>Nuevo registro</h2><form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.non_field_errors }}{% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}<button class="button primary" type="submit">Guardar pendiente</button></form></section><section><h2>Últimos registros</h2><div class="card record-list">{% for record in records %}<div class="record"><strong>{{ record }}</strong><small>{{ record.created_at }}</small>{% if can_approve and not record.approved %}<form method="post" action="{% url 'novelty_approve' kind record.pk %}">{% csrf_token %}<button class="button secondary small" type="submit">Aprobar</button></form>{% elif record.approved %}<span class="status">Aprobada</span>{% endif %}</div>{% empty %}<div class="empty">No hay registros todavía.</div>{% endfor %}</div></section></div>{% endblock %}
+{% extends "base.html" %}
+{% block title %}{{ title }} · Voltrix{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <a class="back" href="{% url 'novelty_home' %}"><svg class="icon"><use href="#i-arrow-left"/></svg>Novedades</a>
+    <h1>{{ title }}</h1>
+    <p>{% if kind == 'prestamos' %}El saldo baja cuando se cierra cada nómina.{% else %}Cada registro queda pendiente hasta que RRHH lo apruebe.{% endif %}</p>
+  </div>
+</section>
+<div class="two-column">
+  <section class="card form-card">
+    <h2>Nuevo registro</h2>
+    <form method="post" enctype="multipart/form-data">{% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      <div class="form-actions"><button class="button primary" type="submit"><svg class="icon"><use href="#i-plus"/></svg>{% if kind == 'prestamos' %}Registrar préstamo{% else %}Guardar como pendiente{% endif %}</button></div>
+    </form>
+  </section>
+  <section>
+    <h2>Últimos registros</h2>
+    <div class="card record-list">
+      {% for record in records %}
+      <div class="record">
+        <div class="record-main"><strong>{{ record }}</strong><small>Registrado el {{ record.created_at|date:"j M Y, H:i" }}</small></div>
+        <div class="record-side">
+          {% if kind == 'prestamos' %}<span class="status is-{% if record.status == 'ACTIVE' %}open{% elif record.status == 'PAID' %}done{% else %}retired{% endif %}">{{ record.get_status_display }}</span>
+          {% elif record.approved %}<span class="status is-done">Aprobada</span>
+          {% else %}<span class="status is-pending">Pendiente</span>
+            {% if can_approve %}<form method="post" action="{% url 'novelty_approve' kind record.pk %}">{% csrf_token %}<button class="button secondary small" type="submit"><svg class="icon"><use href="#i-check"/></svg>Aprobar</button></form>{% endif %}
+          {% endif %}
+        </div>
+      </div>
+      {% empty %}
+      <div class="empty-state"><svg class="icon"><use href="#i-inbox"/></svg><strong>No hay registros todavía</strong><span>Los registros que guardes aparecerán aquí.</span></div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -39,6 +39,9 @@ class Absence(TimeStampedModel):
         verbose_name = "ausencia"
         verbose_name_plural = "ausencias"
 
+    def __str__(self):
+        return f"{self.employee.full_name} — {self.leave_type} ({self.days:g} días, {self.start_date:%d/%m/%Y})"
+
 
 class Vacation(TimeStampedModel):
     employee = models.ForeignKey("employees.Employee", on_delete=models.PROTECT, related_name="vacations", verbose_name="Empleado")
@@ -55,6 +58,9 @@ class Vacation(TimeStampedModel):
         verbose_name = "vacación"
         verbose_name_plural = "vacaciones"
 
+    def __str__(self):
+        return f"{self.employee.full_name} — vacaciones {self.accrual_year} ({self.days_taken:g} de {self.days_earned:g} días)"
+
 
 class BonusCommission(TimeStampedModel):
     employee = models.ForeignKey("employees.Employee", on_delete=models.PROTECT, related_name="bonuses", verbose_name="Empleado")
@@ -70,6 +76,9 @@ class BonusCommission(TimeStampedModel):
         verbose_name = "bono o comisión"
         verbose_name_plural = "bonos y comisiones"
 
+    def __str__(self):
+        return f"{self.employee.full_name} — {self.concept} RD${self.amount:,.2f}"
+
 
 class ManualAdjustment(TimeStampedModel):
     employee = models.ForeignKey("employees.Employee", on_delete=models.PROTECT, related_name="adjustments", verbose_name="Empleado")
@@ -84,6 +93,9 @@ class ManualAdjustment(TimeStampedModel):
     class Meta:
         verbose_name = "ajuste de nómina"
         verbose_name_plural = "ajustes de nómina"
+
+    def __str__(self):
+        return f"{self.employee.full_name} — {self.concept} RD${self.amount:,.2f}"
 
 
 class Loan(TimeStampedModel):

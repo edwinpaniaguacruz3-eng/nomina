@@ -1,1 +1,19 @@
-{% extends "base.html" %}{% block title %}Novedades · Voltrix{% endblock %}{% block content %}<section class="page-heading"><div><p class="eyebrow">MOVIMIENTOS DEL PERÍODO</p><h1>Novedades</h1><p class="muted">Las novedades deben aprobarse antes de calcular una nómina.</p></div></section><div class="card-grid">{% for slug,title in sections %}<a class="card tile" href="{% url 'novelty_section' slug %}"><h2>{{ title }}</h2><p>Agregar, revisar y aprobar</p></a>{% endfor %}</div>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Novedades · Voltrix{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <h1>Novedades</h1>
+    <p>Lo que cambia el pago de un período. Solo las novedades aprobadas entran en el cálculo.</p>
+  </div>
+</section>
+<nav class="card link-list" aria-label="Tipos de novedad">
+  {% for slug, title in sections %}
+  <a class="link-row" href="{% url 'novelty_section' slug %}">
+    <span class="link-row-icon"><svg class="icon"><use href="#{% if slug == 'horas-extra' %}i-clock{% elif slug == 'ausencias' %}i-calendar{% elif slug == 'vacaciones' %}i-sun{% elif slug == 'bonos' %}i-gift{% elif slug == 'ajustes' %}i-sliders{% else %}i-coins{% endif %}"/></svg></span>
+    <span class="link-row-text"><strong>{{ title }}</strong><span>{% if slug == 'prestamos' %}La cuota se descuenta en cada nómina hasta saldar{% elif slug == 'vacaciones' %}Días ganados y disfrutados por año{% else %}Registrar y aprobar para el cálculo{% endif %}</span></span>
+    <svg class="icon link-row-arrow"><use href="#i-chevron"/></svg>
+  </a>
+  {% endfor %}
+</nav>
+{% endblock %}

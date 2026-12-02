@@ -1,0 +1,258 @@
+/* =========================================
+   VOLTRIX - LOGIN
+   login.css
+   Diseño oscuro premium · Paleta oficial
+   (basado en el diseño entregado por Voltrix)
+   ========================================= */
+
+body.auth { min-height: 100vh; overflow-x: hidden; }
+
+.login-container {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    min-width: 0;
+    overflow-x: clip;
+}
+
+/* --- PANEL IZQUIERDO (HERO SECTION) --- */
+.hero-section {
+    flex: 1.2;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 40px;
+    padding: clamp(32px, 5vh, 56px) clamp(32px, 5vw, 72px);
+    background: var(--background);
+    color: #FFFFFF;
+}
+
+.hero-header,
+.hero-body,
+.hero-footer { position: relative; z-index: 1; }
+
+.brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.brand-logo .brand-logo-img { width: 48px; height: 48px; }
+.brand-logo h2 {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+.brand-logo p { font-size: 12.5px; color: var(--text-light); }
+
+.hero-body { max-width: 560px; }
+
+.hero-body h1 {
+    margin-bottom: 18px;
+    font-size: 38px;
+    line-height: 1.25;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.hero-body > p {
+    max-width: 500px;
+    font-size: 16.5px;
+    line-height: 1.6;
+    color: var(--text-soft);
+}
+
+.hero-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 30px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.feature-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+    color: var(--text-soft);
+}
+.feature-item .icon { color: var(--accent); }
+
+/* --- PANEL DERECHO (FORMULARIO) --- */
+.form-section {
+    flex: 0.9;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px;
+    background-color: var(--surface);
+    border-left: 1px solid var(--border-color);
+}
+
+.form-wrapper {
+    width: 100%;
+    max-width: 400px;
+    min-width: 0;
+}
+
+.form-wrapper h2 {
+    margin-bottom: 8px;
+    font-size: 26px;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    color: #FFFFFF;
+}
+
+.subtitle {
+    margin-bottom: 30px;
+    font-size: 14.5px;
+    color: var(--text-light);
+}
+
+.login-field { margin-bottom: 20px; }
+
+.login-field label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #D2DBE7;
+}
+
+.input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.field-icon {
+    position: absolute;
+    left: 15px;
+    width: 17px;
+    height: 17px;
+    color: #64799A;
+    pointer-events: none;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 8px;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #64799A;
+    cursor: pointer;
+}
+.toggle-password:hover { color: var(--text-soft); background: rgba(148, 163, 184, 0.08); }
+.toggle-password .icon { width: 18px; height: 18px; }
+
+.input-wrapper input:not([type="hidden"]) {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px 12px 44px;
+    border: 1px solid var(--border-input);
+    border-radius: 10px;
+    background-color: var(--background);
+    color: var(--text);
+    font-size: 15px;
+}
+.input-wrapper.has-toggle input { padding-right: 48px; }
+.input-wrapper.is-code input { letter-spacing: 0.3em; font-variant-numeric: tabular-nums; }
+.input-wrapper input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.28); }
+
+.login-field .errorlist { margin-top: 6px; }
+
+.btn-submit {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 50px;
+    margin-top: 8px;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background-color: var(--primary);
+    color: #FFFFFF;
+    font: 600 15.5px var(--font);
+    cursor: pointer;
+    transition: background-color 160ms var(--ease), box-shadow 160ms var(--ease);
+}
+.btn-submit:hover { background-color: var(--primary-dark); }
+.btn-submit:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.45); }
+.btn-submit .icon { width: 18px; height: 18px; }
+
+.btn-back {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    padding: 8px;
+    border: 0;
+    background: transparent;
+    color: var(--text-light);
+    font: 500 13.5px var(--font);
+    cursor: pointer;
+}
+.btn-back:hover { color: var(--text); }
+
+.alt-methods {
+    display: grid;
+    gap: 8px;
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(148, 163, 184, 0.18);
+}
+.alt-methods p { color: var(--text-light); font-size: 13px; }
+.btn-sso {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 46px;
+    padding: 11px;
+    border: 1px solid rgba(148, 163, 184, 0.26);
+    border-radius: 10px;
+    background-color: rgba(148, 163, 184, 0.07);
+    color: #DCE4EE;
+    font: 500 14.5px var(--font);
+    cursor: pointer;
+}
+.btn-sso:hover { background-color: rgba(148, 163, 184, 0.14); border-color: rgba(148, 163, 184, 0.42); }
+
+.security-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 28px;
+    font-size: 12.5px;
+    color: var(--text-light);
+    text-align: center;
+}
+.security-footer .icon { width: 15px; height: 15px; color: var(--accent); }
+
+.form-wrapper .messages { margin-bottom: 20px; }
+
+.mobile-brand { display: none; }
+
+/* --- ADAPTABILIDAD --- */
+@media (max-width: 900px) {
+    .hero-section { display: none; }
+    .login-container { display: block; width: 100vw; max-width: 100vw; }
+    .form-section { display: block; width: 100vw; max-width: 100vw; min-width: 0; padding: 32px 22px; border-left: 0; background: transparent; }
+    .form-wrapper { width: min(400px, calc(100vw - 44px)); max-width: none; min-width: 0; margin: 0 auto; }
+    .login-field, .input-wrapper, .input-wrapper input { min-width: 0; }
+    .form-wrapper .mobile-brand { display: flex; margin-bottom: 36px; }
+}

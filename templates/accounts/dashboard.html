@@ -1,26 +1,113 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load money %}
 {% block title %}Inicio · Voltrix{% endblock %}
 {% block content %}
-<section class="welcome-hero">
-  <div class="welcome-copy">
-    <p class="eyebrow eyebrow-light"><span class="live-dot"></span> CENTRO DE GESTIÓN</p>
-    <h1>Tu empresa,<br><span>en movimiento.</span></h1>
-    <p>Coordina tu organización, tu equipo y los procesos de pago desde un solo espacio.</p>
-    <div class="welcome-meta">Sesión de <strong>{{ user.first_name|default:user.username }}</strong>{% for role in roles %}<span class="role-chip">{{ role }}</span>{% endfor %}</div>
-  </div>
-  <div class="hero-graphic" aria-hidden="true"><div class="hero-ring ring-one"></div><div class="hero-ring ring-two"></div><div class="hero-bolt"><svg viewBox="0 0 24 24" fill="none"><path d="M13.1 2.8 5.7 13h5l-.5 8.2L18.5 10h-5.2l-.2-7.2Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/></svg></div><span class="hero-caption">GESTIÓN<br>INTEGRADA</span></div>
+<section class="welcome">
+  <h1>Hola, {{ user.first_name|default:user.username }}</h1>
+  <p>Sesión iniciada como{% if roles %}<span class="role-list">{% for role in roles %}<span class="role-chip">{{ role }}</span>{% endfor %}</span>{% else %} usuario sin rol asignado. Pide a un administrador que te asigne un grupo.{% endif %}</p>
 </section>
-{% if is_developer %}<div class="notice"><strong>Acceso técnico restringido.</strong> Este rol no muestra salarios, cédulas ni cierres de nómina.</div>{% endif %}
-<section class="workspace-heading"><div><p class="eyebrow">TU ESPACIO DE TRABAJO</p><h2>Áreas de gestión</h2><p class="muted">Accede a las herramientas habilitadas para tu rol.</p></div><span class="workspace-mark">VOLTRIX <b>WORKSPACE</b></span></section>
-<div class="card-grid module-grid">
-  {% if is_admin or is_hr or is_accountant %}<a class="card tile module-card" href="{% url 'company_list' %}"><span class="module-icon icon-blue"><svg viewBox="0 0 24 24" fill="none"><path d="M4 21V5.5L12 2l8 3.5V21M2 21h20M8 8h1m6 0h1M8 12h1m6 0h1M8 16h1m6 0h1M11 21v-3h2v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="module-arrow">↗</span><span class="module-label">ESTRUCTURA</span><h3>Empresa</h3><p>Organización, departamentos y puestos en un mismo lugar.</p><span class="module-link">Abrir área <b>→</b></span></a>{% endif %}
-  {% if is_admin or is_hr or is_accountant or is_supervisor %}<a class="card tile module-card" href="{% url 'employee_list' %}"><span class="module-icon icon-cyan"><svg viewBox="0 0 24 24" fill="none"><path d="M16 20v-1.6a3.4 3.4 0 0 0-3.4-3.4H6.4A3.4 3.4 0 0 0 3 18.4V20m15-9.5a3.2 3.2 0 0 1 3 3.2V15m-5-11a3.2 3.2 0 0 1 0 6.3M9.5 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="module-arrow">↗</span><span class="module-label">PERSONAS</span><h3>Equipo</h3><p>Personal, contratos y datos del equipo con acceso por rol.</p><span class="module-link">Ver equipo <b>→</b></span></a>{% endif %}
-  {% if is_admin or is_hr or is_accountant %}<a class="card tile module-card" href="{% url 'payroll_period_list' %}"><span class="module-icon icon-violet"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="15" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18M7 15h3m4 0h3M7 2.5v5m10-5v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="module-arrow">↗</span><span class="module-label">COMPENSACIÓN</span><h3>Nómina</h3><p>Prepara, revisa y cierra los períodos de pago.</p><span class="module-link">Ir a nómina <b>→</b></span></a>{% endif %}
-  {% if is_admin or is_hr %}<a class="card tile module-card" href="{% url 'novelty_home' %}"><span class="module-icon icon-orange"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8m0-12.8L5.6 18.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="module-arrow">↗</span><span class="module-label">MOVIMIENTOS</span><h3>Actividad</h3><p>Registra y revisa novedades que afectan la operación.</p><span class="module-link">Ver actividad <b>→</b></span></a><a class="card tile module-card" href="{% url 'parameter_home' %}"><span class="module-icon icon-slate"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h9m4 0h3M4 17h3m4 0h9M13 4v6M7 14v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="15" cy="7" r="2" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="17" r="2" stroke="currentColor" stroke-width="1.8"/></svg></span><span class="module-arrow">↗</span><span class="module-label">REGLAS Y DATOS</span><h3>Configuración</h3><p>Administra parámetros operativos y vigencias.</p><span class="module-link">Configurar <b>→</b></span></a>{% endif %}
-  {% if is_employee %}<a class="card tile module-card" href="{% url 'my_payslips' %}"><span class="module-icon icon-violet"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="15" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18M7 15h3m4 0h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="module-arrow">↗</span><span class="module-label">PORTAL PERSONAL</span><h3>Mis pagos</h3><p>Consulta los volantes de pago disponibles para ti.</p><span class="module-link">Ver mis pagos <b>→</b></span></a>{% endif %}
-  {% if is_admin or is_developer %}<a class="card tile module-card" href="/admin/"><span class="module-icon icon-slate"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 4 6v5c0 5 3.4 8.2 8 10 4.6-1.8 8-5 8-10V6l-8-3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="module-arrow">↗</span><span class="module-label">CONTROL</span><h3>Administración</h3><p>Usuarios, roles y controles de acceso del sistema.</p><span class="module-link">Abrir administración <b>→</b></span></a>{% endif %}
+
+{% if is_developer and not is_admin %}
+<div class="notice info"><svg class="icon"><use href="#i-info"/></svg><div><strong>Acceso técnico restringido.</strong> Este rol no muestra salarios, cédulas ni cierres de nómina.</div></div>
+{% endif %}
+
+{% if is_admin or is_hr or is_accountant %}
+<section class="summary" aria-label="Resumen">
+  <a class="card summary-item" href="{% url 'employee_list' %}">
+    <span class="summary-label">Empleados activos</span>
+    <span class="summary-value">{{ active_employees }}</span>
+    <span class="summary-note">Ver el personal</span>
+  </a>
+  {% if is_admin or is_hr %}
+  <a class="card summary-item{% if pending_novelties %} is-alert{% endif %}" href="{% url 'novelty_home' %}">
+    <span class="summary-label">Novedades por aprobar</span>
+    <span class="summary-value">{{ pending_novelties }}</span>
+    <span class="summary-note">{% if pending_novelties %}Apruébalas antes de calcular{% else %}Todo al día{% endif %}</span>
+  </a>
+  {% endif %}
+  <a class="card summary-item" href="{% url 'payroll_period_list' %}">
+    <span class="summary-label">Períodos sin cerrar</span>
+    <span class="summary-value">{{ open_periods }}</span>
+    <span class="summary-note">Abiertos, calculados o aprobados</span>
+  </a>
+  <div class="card summary-item">
+    <span class="summary-label">Último neto pagado</span>
+    {% if last_closed and last_closed.run %}
+    <span class="summary-value"><small>RD$</small>{{ last_closed.run.total_net|rd }}</span>
+    <span class="summary-note">{{ last_closed.get_period_type_display }} · pago {{ last_closed.payment_date|date:"j M Y" }}</span>
+    {% else %}
+    <span class="summary-value">—</span>
+    <span class="summary-note">Aún no hay nóminas cerradas</span>
+    {% endif %}
+  </div>
+</section>
+
+<div class="dash-grid">
+  <section>
+    <div class="section-title"><h2>Períodos recientes</h2><a href="{% url 'payroll_period_list' %}">Ver todos</a></div>
+    <div class="card table-wrap">
+      <table>
+        <thead><tr><th>Período</th><th>Tipo</th><th>Estado</th><th class="num">Neto RD$</th></tr></thead>
+        <tbody>
+        {% for period in recent_periods %}
+          <tr>
+            <td><a href="{% url 'payroll_period_detail' period.pk %}">{{ period.start_date|date:"j M" }} – {{ period.end_date|date:"j M Y" }}</a><span class="cell-sub">Pago {{ period.payment_date|date:"j M Y" }}</span></td>
+            <td>{{ period.get_period_type_display }}</td>
+            <td><span class="status is-{{ period.status|lower }}">{{ period.get_status_display }}</span></td>
+            <td class="num">{% if period.run %}{{ period.run.total_net|rd }}{% else %}<span class="muted">Sin calcular</span>{% endif %}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4"><div class="empty-state"><svg class="icon"><use href="#i-calendar"/></svg><strong>Todavía no hay períodos de nómina</strong>{% if is_admin or is_hr %}<span>Crea el primero con las fechas de la quincena o del mes.</span><a class="button primary small" href="{% url 'payroll_period_create' %}">Nuevo período</a>{% endif %}</div></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-title"><h2>Accesos</h2></div>
+    <nav class="card link-list" aria-label="Accesos rápidos">
+      {% if is_admin or is_hr %}
+      <a class="link-row" href="{% url 'payroll_period_create' %}"><span class="link-row-icon"><svg class="icon"><use href="#i-plus"/></svg></span><span class="link-row-text"><strong>Nuevo período</strong><span>Quincena, mes o regalía</span></span><svg class="icon link-row-arrow"><use href="#i-chevron"/></svg></a>
+      <a class="link-row" href="{% url 'employee_create' %}"><span class="link-row-icon"><svg class="icon"><use href="#i-users"/></svg></span><span class="link-row-text"><strong>Registrar empleado</strong><span>Datos personales y de ingreso</span></span><svg class="icon link-row-arrow"><use href="#i-chevron"/></svg></a>
+      <a class="link-row" href="{% url 'novelty_home' %}"><span class="link-row-icon"><svg class="icon"><use href="#i-activity"/></svg></span><span class="link-row-text"><strong>Registrar novedades</strong><span>Horas extra, ausencias, bonos, préstamos</span></span><svg class="icon link-row-arrow"><use href="#i-chevron"/></svg></a>
+      {% endif %}
+      <a class="link-row" href="{% url 'parameter_home' %}"><span class="link-row-icon"><svg class="icon"><use href="#i-sliders"/></svg></span><span class="link-row-text"><strong>Parámetros legales</strong><span>TSS, ISR, salario mínimo y vigencias</span></span><svg class="icon link-row-arrow"><use href="#i-chevron"/></svg></a>
+      <a class="link-row" href="{% url 'company_list' %}"><span class="link-row-icon"><svg class="icon"><use href="#i-building"/></svg></span><span class="link-row-text"><strong>Empresa</strong><span>Departamentos y puestos</span></span><svg class="icon link-row-arrow"><use href="#i-chevron"/></svg></a>
+    </nav>
+    {% if is_admin or is_hr %}
+    <div class="notice info"><svg class="icon"><use href="#i-info"/></svg><div><strong>Antes de calcular</strong><br>Confirma que las tasas y topes vigentes coinciden con la TSS y la DGII.</div></div>
+    {% endif %}
+  </section>
 </div>
-{% if is_admin or is_hr %}<div class="notice info"><span class="notice-bolt">⚡</span><div><strong>Antes de procesar pagos</strong><br>Revisa los parámetros y fechas de vigencia de tu empresa. Las tasas legales requieren validación periódica.</div></div>{% endif %}
-{% if is_developer %}<a class="button secondary" href="{% url 'technical_dashboard' %}">Ver estado técnico</a>{% endif %}
-<section class="platform-note"><span class="platform-note-icon">✦</span><p><strong>Un espacio que puede crecer contigo.</strong> Voltrix reúne hoy organización, gestión de equipo y nómina, con una base preparada para incorporar más procesos de empresa.</p></section>
+{% endif %}
+
+{% if is_supervisor and not is_admin and not is_hr and not is_accountant %}
+<nav class="card link-list" aria-label="Accesos">
+  <a class="link-row" href="{% url 'employee_list' %}"><span class="link-row-icon"><svg class="icon"><use href="#i-users"/></svg></span><span class="link-row-text"><strong>Mi equipo</strong><span>Personal de los departamentos que diriges</span></span><svg class="icon link-row-arrow"><use href="#i-chevron"/></svg></a>
+</nav>
+{% endif %}
+
+{% if is_employee and not is_admin %}
+<section class="summary" aria-label="Mi último pago">
+  <div class="card summary-item">
+    <span class="summary-label">Mi último pago</span>
+    {% if last_payslip %}
+    <span class="summary-value"><small>RD$</small>{{ last_payslip.net_pay|rd }}</span>
+    <span class="summary-note">{{ last_payslip.run.period.get_period_type_display }} · pagado el {{ last_payslip.run.period.payment_date|date:"j M Y" }}</span>
+    {% else %}
+    <span class="summary-value">—</span>
+    <span class="summary-note">Tu primer volante aparecerá cuando se cierre una nómina.</span>
+    {% endif %}
+  </div>
+  {% if last_payslip %}<a class="card summary-item" href="{% url 'payslip_pdf' last_payslip.pk %}"><span class="summary-label">Volante</span><span class="summary-value is-text">Abrir PDF</span><span class="summary-note">Detalle de ingresos y descuentos</span></a>{% endif %}
+  <a class="card summary-item" href="{% url 'my_payslips' %}"><span class="summary-label">Historial</span><span class="summary-value is-text">Mis volantes</span><span class="summary-note">Todos los pagos cerrados</span></a>
+</section>
+{% endif %}
+
+{% if is_developer and not is_admin %}
+<nav class="card link-list" aria-label="Accesos técnicos">
+  <a class="link-row" href="{% url 'technical_dashboard' %}"><span class="link-row-icon"><svg class="icon"><use href="#i-server"/></svg></span><span class="link-row-text"><strong>Estado técnico</strong><span>Base de datos, migraciones y actividad de corridas</span></span><svg class="icon link-row-arrow"><use href="#i-chevron"/></svg></a>
+  <a class="link-row" href="/admin/"><span class="link-row-icon"><svg class="icon"><use href="#i-shield"/></svg></span><span class="link-row-text"><strong>Administración técnica</strong><span>Usuarios e intentos de acceso, solo lectura</span></span><svg class="icon link-row-arrow"><use href="#i-chevron"/></svg></a>
+</nav>
+{% endif %}
 {% endblock %}

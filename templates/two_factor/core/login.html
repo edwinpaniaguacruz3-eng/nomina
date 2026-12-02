@@ -1,24 +1,108 @@
 {% extends "two_factor/_base.html" %}
-{% load i18n two_factor_tags %}
+{% load static i18n two_factor_tags %}
 {% block title %}Iniciar sesión · Voltrix{% endblock %}
-{% block extra_media %}{{ form.media }}{% endblock %}
-{% block content_wrapper %}
-<section class="login-stage-wrap login-twofactor">
-  <div class="login-stage">
-    <div class="login-pitch"><p class="eyebrow eyebrow-light"><span class="live-dot"></span> VOLTRIX · GESTIÓN EMPRESARIAL</p><h1>Todo conectado.<br><span>Todo en marcha.</span></h1><p>Accede al espacio de trabajo de tu empresa y encuentra tus herramientas en un solo lugar.</p><div class="login-intro">Organización <b>·</b> Equipo <b>·</b> Nómina</div></div>
-    <div class="login-panel">
-      <p class="eyebrow">ACCESO SEGURO</p>
-      <h1>{% if wizard.steps.current == 'auth' %}Bienvenido{% elif wizard.steps.current == 'token' %}Verificación segura{% else %}Código de respaldo{% endif %}</h1>
-      {% if wizard.steps.current == 'auth' %}<p class="muted">Ingresa con tu usuario o correo y contraseña.</p>{% elif wizard.steps.current == 'token' %}<p class="muted">{{ device|as_verbose_action }}</p>{% else %}<p class="muted">Ingresa uno de tus códigos de respaldo.</p>{% endif %}
-      <form action="" method="post">
-        {% csrf_token %}
-        {% include "two_factor/_wizard_forms.html" %}
-        <input type="submit" value="" hidden />
-        {% if other_devices %}<p class="muted">También puedes usar otro método de verificación:</p><div class="other-devices">{% for other in other_devices %}<button name="challenge_device" value="{{ other.persistent_id }}" class="button secondary" type="submit">{{ other|as_action }}</button>{% endfor %}</div>{% endif %}
-        <div class="login-actions">{% include "two_factor/_wizard_actions.html" %}</div>
-      </form>
-      {% if backup_tokens %}<form action="" method="post" class="backup-login-form">{% csrf_token %}<p class="muted">¿No tienes tu aplicación? Usa un código de respaldo.</p><button name="wizard_goto_step" type="submit" value="backup" class="button secondary">Usar código de respaldo</button></form>{% endif %}
+{% block body_class %}auth{% endblock %}
+{% block extra_media %}<link rel="stylesheet" href="{% static 'css/login.css' %}?v=20261202">{{ form.media }}{% endblock %}
+
+{% block body %}
+<div class="login-container">
+
+  <section class="hero-section" aria-label="Voltrix">
+    <div class="hero-header">
+      <div class="brand-logo">
+        {% include "partials/brand_mark.html" %}
+        <div>
+          <h2>Voltrix</h2>
+          <p>Gestión empresarial</p>
+        </div>
+      </div>
     </div>
-  </div>
-</section>
+
+    <div class="hero-body">
+      <h1>La gestión de tu empresa, organizada y conectada en un solo lugar.</h1>
+      <p>Organización, equipo y nómina conectados para coordinar el trabajo diario con información clara y accesos según cada rol.</p>
+
+    </div>
+
+    <div class="hero-footer">
+      <div class="feature-item"><svg class="icon"><use href="#i-building"/></svg>Organización</div>
+      <div class="feature-item"><svg class="icon"><use href="#i-users"/></svg>Personal y contratos</div>
+      <div class="feature-item"><svg class="icon"><use href="#i-wallet"/></svg>Nómina y volantes</div>
+    </div>
+  </section>
+
+  <section class="form-section">
+    <div class="form-wrapper">
+      <div class="brand-logo mobile-brand">
+        {% include "partials/brand_mark.html" %}
+        <div><h2>Voltrix</h2><p>Gestión empresarial</p></div>
+      </div>
+
+      {% if wizard.steps.current == 'auth' %}
+        <h2>Iniciar sesión</h2>
+        <p class="subtitle">Ingresa con tu usuario o correo y tu contraseña.</p>
+      {% elif wizard.steps.current == 'token' %}
+        <h2>Verificación en dos pasos</h2>
+        <p class="subtitle">{{ device|as_verbose_action }}</p>
+      {% else %}
+        <h2>Código de respaldo</h2>
+        <p class="subtitle">Ingresa uno de los códigos de respaldo que guardaste al activar la verificación.</p>
+      {% endif %}
+
+      {% if messages %}<div class="messages">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+
+      <form action="" method="post" novalidate>
+        {% csrf_token %}
+        {{ wizard.management_form }}
+        {% if wizard.form.non_field_errors %}<div class="messages">{% for error in wizard.form.non_field_errors %}<div class="message error">{{ error }}</div>{% endfor %}</div>{% endif %}
+        {% for hidden in wizard.form.hidden_fields %}{{ hidden }}{% endfor %}
+
+        {% for field in wizard.form.visible_fields %}
+        <div class="login-field">
+          <label for="{{ field.id_for_label }}">{% if field.name == 'username' %}Usuario o correo{% elif field.name == 'password' %}Contraseña{% elif field.name == 'otp_token' %}{% if wizard.steps.current == 'backup' %}Código de respaldo{% else %}Código de 6 dígitos{% endif %}{% else %}{{ field.label }}{% endif %}</label>
+          <div class="input-wrapper{% if field.name == 'password' %} has-toggle{% elif field.name == 'otp_token' %} is-code{% endif %}">
+            <svg class="icon field-icon" aria-hidden="true"><use href="#{% if field.name == 'username' %}i-user{% elif field.name == 'password' %}i-lock{% else %}i-key{% endif %}"/></svg>
+            {{ field }}
+            {% if field.name == 'password' %}<button class="toggle-password" type="button" aria-label="Mostrar contraseña" aria-pressed="false" data-toggle-password="{{ field.id_for_label }}"><svg class="icon"><use href="#i-eye"/></svg></button>{% endif %}
+          </div>
+          {{ field.errors }}
+        </div>
+        {% endfor %}
+
+        <button type="submit" class="btn-submit">{% if wizard.steps.current == 'auth' %}Iniciar sesión{% else %}Verificar{% endif %}<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+        {% if wizard.steps.prev %}<button name="wizard_goto_step" type="submit" value="{{ wizard.steps.prev }}" class="btn-back" formnovalidate>Volver al paso anterior</button>{% endif %}
+
+        {% if other_devices %}
+        <div class="alt-methods">
+          <p>También puedes verificar con otro método:</p>
+          {% for other in other_devices %}<button name="challenge_device" value="{{ other.persistent_id }}" class="btn-sso" type="submit">{{ other|as_action }}</button>{% endfor %}
+        </div>
+        {% endif %}
+      </form>
+
+      {% if backup_tokens %}
+      <form action="" method="post" class="alt-methods">
+        {% csrf_token %}
+        <p>¿No tienes tu aplicación autenticadora a mano?</p>
+        <button name="wizard_goto_step" type="submit" value="backup" class="btn-sso"><svg class="icon" aria-hidden="true"><use href="#i-key"/></svg>Usar un código de respaldo</button>
+      </form>
+      {% endif %}
+
+      <p class="security-footer"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>Acceso protegido · Bloqueo tras 5 intentos fallidos</p>
+    </div>
+  </section>
+
+</div>
+<script>
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-toggle-password]");
+    if (!button) return;
+    var input = document.getElementById(button.getAttribute("data-toggle-password"));
+    var showing = input.type === "text";
+    input.type = showing ? "password" : "text";
+    button.setAttribute("aria-pressed", String(!showing));
+    button.setAttribute("aria-label", showing ? "Mostrar contraseña" : "Ocultar contraseña");
+    button.querySelector("use").setAttribute("href", showing ? "#i-eye" : "#i-eye-off");
+  });
+</script>
 {% endblock %}

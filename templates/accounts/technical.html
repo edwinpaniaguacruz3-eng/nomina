@@ -1,1 +1,27 @@
-{% extends "base.html" %}{% block title %}Estado técnico · Voltrix{% endblock %}{% block content %}<section class="page-heading"><div><a class="back" href="{% url 'dashboard' %}">← Inicio</a><p class="eyebrow">SOPORTE TÉCNICO</p><h1>Estado del sistema</h1><p class="muted">Esta vista no muestra salarios, cédulas ni líneas de pago.</p></div></section><div class="metrics"><div class="card metric"><small>Base de datos</small><strong>{{ database_status }}</strong></div><div class="card metric"><small>Migraciones pendientes</small><strong>{{ pending_migrations }}</strong></div></div><h2>Actividad de corridas</h2><div class="card table-wrap"><table><thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Referencia técnica</th></tr></thead><tbody>{% for item in recent_runs %}<tr><td>{{ item.created_at }}</td><td>{{ item.actor|default:"Sistema" }}</td><td>{{ item.action }}</td><td>Corrida #{{ item.object_id }}</td></tr>{% empty %}<tr><td colspan="4" class="empty">No hay actividad de corridas registrada.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Estado técnico · Voltrix{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <h1>Estado del sistema</h1>
+    <p>Esta vista no muestra salarios, cédulas ni líneas de pago.</p>
+  </div>
+</section>
+<section class="summary" aria-label="Estado">
+  <div class="card summary-item"><span class="summary-label">Base de datos</span><span class="summary-value is-text"><span class="status {% if database_status == 'Conectada' %}is-done{% else %}is-pending{% endif %}">{{ database_status }}</span></span></div>
+  <div class="card summary-item"><span class="summary-label">Migraciones pendientes</span><span class="summary-value">{{ pending_migrations }}</span></div>
+</section>
+<div class="section-title"><h2>Actividad de corridas</h2></div>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Referencia técnica</th></tr></thead>
+    <tbody>
+    {% for item in recent_runs %}
+      <tr><td class="tabular">{{ item.created_at|date:"j M Y, H:i" }}</td><td>{{ item.actor|default:"Sistema" }}</td><td>{{ item.action }}</td><td class="tabular">Corrida #{{ item.object_id }}</td></tr>
+    {% empty %}
+      <tr><td colspan="4"><div class="empty-state"><svg class="icon"><use href="#i-server"/></svg><strong>No hay actividad de corridas registrada</strong></div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,1 +1,31 @@
-{% extends "base.html" %}{% block title %}Períodos · Voltrix{% endblock %}{% block content %}<section class="page-heading"><div><p class="eyebrow">GESTIÓN DE PAGO</p><h1>Períodos de nómina</h1></div>{% if can_create %}<a class="button primary" href="{% url 'payroll_period_create' %}">Nuevo período</a>{% endif %}</section><div class="card table-wrap"><table><thead><tr><th>Empresa</th><th>Tipo</th><th>Período</th><th>Fecha de pago</th><th>Estado</th></tr></thead><tbody>{% for item in periods %}<tr><td>{{ item.company }}</td><td>{{ item.get_period_type_display }}</td><td><a href="{% url 'payroll_period_detail' item.pk %}">{{ item.start_date }} – {{ item.end_date }}</a></td><td>{{ item.payment_date }}</td><td><span class="status">{{ item.get_status_display }}</span></td></tr>{% empty %}<tr><td colspan="5" class="empty">No hay períodos creados.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}
+{% extends "base.html" %}{% load money %}
+{% block title %}Nómina · Voltrix{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <h1>Períodos de nómina</h1>
+    <p>Cada período avanza de abierto a calculado, aprobado y cerrado.</p>
+  </div>
+  {% if can_create %}<div class="page-actions"><a class="button primary" href="{% url 'payroll_period_create' %}"><svg class="icon"><use href="#i-plus"/></svg>Nuevo período</a></div>{% endif %}
+</section>
+
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Período</th><th>Tipo</th><th>Empresa</th><th>Fecha de pago</th><th>Estado</th><th class="num">Neto RD$</th></tr></thead>
+    <tbody>
+    {% for item in periods %}
+      <tr>
+        <td><a href="{% url 'payroll_period_detail' item.pk %}">{{ item.start_date|date:"j M" }} – {{ item.end_date|date:"j M Y" }}</a></td>
+        <td>{{ item.get_period_type_display }}</td>
+        <td>{{ item.company }}</td>
+        <td>{{ item.payment_date|date:"j M Y" }}</td>
+        <td><span class="status is-{{ item.status|lower }}">{{ item.get_status_display }}</span></td>
+        <td class="num">{% if item.run %}{{ item.run.total_net|rd }}{% else %}<span class="muted">Sin calcular</span>{% endif %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6"><div class="empty-state"><svg class="icon"><use href="#i-calendar"/></svg><strong>No hay períodos creados</strong>{% if can_create %}<span>Crea un período con las fechas de la quincena o del mes que vas a pagar.</span><a class="button primary small" href="{% url 'payroll_period_create' %}">Nuevo período</a>{% endif %}</div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,1 +1,20 @@
-{% extends "base.html" %}{% block title %}Parámetros · Voltrix{% endblock %}{% block content %}<section class="page-heading"><div><p class="eyebrow">CONFIGURACIÓN CON VIGENCIA</p><h1>Parámetros de nómina</h1><p class="muted">Agrega nuevos valores con su fecha efectiva; conserva los anteriores para auditar nóminas históricas.</p></div></section><div class="card-grid">{% for slug,title in sections %}<a class="card tile" href="{% url 'parameter_section' slug %}"><h2>{{ title }}</h2><p>Consultar registros y vigencias</p></a>{% endfor %}</div><div class="notice info">No cambies tasas o topes basándote solo en los valores de ejemplo. Confirma la fuente oficial y la fecha de vigencia antes de calcular.</div>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Parámetros · Voltrix{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <h1>Parámetros de nómina</h1>
+    <p>Cada valor tiene fecha de vigencia. Los anteriores se conservan para auditar nóminas pasadas.</p>
+  </div>
+</section>
+<nav class="card link-list" aria-label="Tipos de parámetro">
+  {% for slug, title in sections %}
+  <a class="link-row" href="{% url 'parameter_section' slug %}">
+    <span class="link-row-icon"><svg class="icon"><use href="#{% if slug == 'feriados' %}i-calendar{% elif slug == 'horas-extra' or slug == 'jornada' %}i-clock{% elif slug == 'conceptos' %}i-receipt{% elif slug == 'licencias' %}i-sun{% else %}i-sliders{% endif %}"/></svg></span>
+    <span class="link-row-text"><strong>{{ title }}</strong><span>Consultar valores y vigencias</span></span>
+    <svg class="icon link-row-arrow"><use href="#i-chevron"/></svg>
+  </a>
+  {% endfor %}
+</nav>
+<div class="notice"><svg class="icon"><use href="#i-alert"/></svg><div><strong>Verifica antes de pagar.</strong> No cambies tasas o topes basándote solo en los valores de ejemplo: confirma la fuente oficial y la fecha de vigencia.</div></div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% if form.non_field_errors %}<ul class="errorlist nonfield">{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+{% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+<div class="form-grid">
+{% for field in form.visible_fields %}
+  <div class="field{% if field.widget_type == 'checkbox' %} is-check is-wide{% elif field.widget_type == 'textarea' or field.widget_type == 'clearablefile' or field.widget_type == 'file' %} is-wide{% endif %}">
+    <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required and field.widget_type != 'checkbox' %}<span class="visually-hidden"> (obligatorio)</span>{% endif %}</label>
+    {{ field }}
+    {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+    {{ field.errors }}
+  </div>
+{% endfor %}
+</div>

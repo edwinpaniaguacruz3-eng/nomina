@@ -1,0 +1,5 @@
+<nav class="tabs" aria-label="Secciones de la empresa">
+  <a href="{% url 'company_list' %}"{% if current == "companies" %} aria-current="page"{% endif %}>Empresas</a>
+  <a href="{% url 'department_list' %}"{% if current == "departments" %} aria-current="page"{% endif %}>Departamentos</a>
+  <a href="{% url 'position_list' %}"{% if current == "positions" %} aria-current="page"{% endif %}>Puestos</a>
+</nav>

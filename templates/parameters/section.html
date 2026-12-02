@@ -1,1 +1,40 @@
-{% extends "base.html" %}{% block title %}{{ title }} · Voltrix{% endblock %}{% block content %}<section class="page-heading"><div><a class="back" href="{% url 'parameter_home' %}">← Parámetros</a><p class="eyebrow">CONFIGURACIÓN LEGAL Y OPERATIVA</p><h1>{{ title }}</h1></div></section><div class="two-column"><section class="card form-card"><h2>Agregar vigencia</h2>{% if can_edit %}<form method="post">{% csrf_token %}{{ form.non_field_errors }}{% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{{ field.errors }}</div>{% endfor %}<button class="button primary" type="submit">Guardar valor</button></form>{% else %}<p>Este rol tiene acceso de solo lectura a los parámetros.</p>{% endif %}</section><section><h2>Historial de valores</h2><div class="card record-list">{% for record in records %}<div class="record"><strong>{{ record }}</strong><small>{% if record.effective_from %}Vigente desde {{ record.effective_from }}{% if record.effective_until %} hasta {{ record.effective_until }}{% endif %}{% else %}Actualizado {{ record.updated_at }}{% endif %}</small>{% if record.source %}<a href="{{ record.source }}" target="_blank" rel="noopener">Fuente oficial</a>{% endif %}</div>{% empty %}<div class="empty">No hay registros todavía.</div>{% endfor %}</div></section></div>{% endblock %}
+{% extends "base.html" %}
+{% block title %}{{ title }} · Voltrix{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <a class="back" href="{% url 'parameter_home' %}"><svg class="icon"><use href="#i-arrow-left"/></svg>Parámetros</a>
+    <h1>{{ title }}</h1>
+    <p>Agrega un valor nuevo con su fecha de inicio; el historial queda intacto.</p>
+  </div>
+</section>
+<div class="two-column">
+  <section class="card form-card">
+    <h2>Agregar valor</h2>
+    {% if can_edit %}
+    <form method="post">{% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      <div class="form-actions"><button class="button primary" type="submit"><svg class="icon"><use href="#i-check"/></svg>Guardar valor</button></div>
+    </form>
+    {% else %}
+    <p class="muted">Tu rol tiene acceso de solo lectura a los parámetros.</p>
+    {% endif %}
+  </section>
+  <section>
+    <h2>Historial de valores</h2>
+    <div class="card record-list">
+      {% for record in records %}
+      <div class="record">
+        <div class="record-main">
+          <strong>{{ record }}</strong>
+          <small>{% if record.effective_from %}Vigente desde {{ record.effective_from|date:"j M Y" }}{% if record.effective_until %} hasta {{ record.effective_until|date:"j M Y" }}{% endif %}{% else %}Actualizado {{ record.updated_at|date:"j M Y" }}{% endif %}</small>
+        </div>
+        {% if record.source %}<div class="record-side"><a class="button secondary small" href="{{ record.source }}" target="_blank" rel="noopener">Fuente oficial</a></div>{% endif %}
+      </div>
+      {% empty %}
+      <div class="empty-state"><svg class="icon"><use href="#i-inbox"/></svg><strong>No hay valores todavía</strong><span>Puedes cargar los de referencia con el comando load_reference_parameters.</span></div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

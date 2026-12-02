@@ -1,7 +1,20 @@
-{% extends "base.html" %}
-{% block title %}Formulario · Voltrix{% endblock %}
-{% block content %}<section class="page-heading"><div><a class="back" href="javascript:history.back()">← Volver</a><h1>{{ view.object|default:"Nuevo registro" }}</h1></div></section>
-<section class="card form-card"><form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.non_field_errors }}
-  {% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{{ field.errors }}</div>{% endfor %}
-  <button class="button primary" type="submit">Guardar</button>
-</form></section>{% endblock %}
+{% extends "base.html" %}{% load ui %}
+{% block title %}{% if view.object %}Editar {{ view.object }}{% else %}{{ form.instance|new_label }}{% endif %} · Voltrix{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <a class="back" href="javascript:history.back()"><svg class="icon"><use href="#i-arrow-left"/></svg>Volver</a>
+    <h1>{% if view.object %}Editar {{ form.instance|verbose_name }}{% else %}{{ form.instance|new_label }}{% endif %}</h1>
+    {% if view.object %}<p>{{ view.object }}</p>{% else %}<p>Completa los datos y guarda para registrarlo.</p>{% endif %}
+  </div>
+</section>
+<section class="card form-card">
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}
+    {% include "partials/form_fields.html" %}
+    <div class="form-actions">
+      <button class="button primary" type="submit"><svg class="icon"><use href="#i-check"/></svg>Guardar</button>
+      <a class="button secondary" href="javascript:history.back()">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
